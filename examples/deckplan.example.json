@@ -1,0 +1,247 @@
+{
+  "_comment": "EXAMPLE ONLY - 示意产物，不是任何正式案例的答案。字段含义见 references/deckplan-schema.md",
+  "case_id": "demo-case-001",
+  "deck": {
+    "title": "从阶段标签到阶段转换：自由生活睡眠分期",
+    "subtitle": "组会汇报 · 10 分钟",
+    "template": "template.pptx",
+    "minutes": 10,
+    "slide_count_required": 8,
+    "audience": "课题组组会：熟悉睡眠分期基础，不熟悉本文模型细节，关心方法是否可信、下一步能不能用",
+    "goal": "让组内同学在 10 分钟内理解为什么换预测目标、方法怎么做、结论有多硬，并明确下一步验证计划",
+    "footer": true,
+    "keep_slides": []
+  },
+  "sources": [
+    {"file": "paper.pdf", "role": "paper_or_material", "note": "唯一事实来源；页码均指该 PDF 物理页"}
+  ],
+  "slides": [
+    {
+      "n": 1,
+      "role": "title",
+      "title": "从阶段标签到阶段转换：自由生活睡眠分期",
+      "subtitle": "组会汇报 · 10 分钟 · 汇报人：待填",
+      "seconds": 25,
+      "claim": "",
+      "evidence": [],
+      "notes": "开场先说清这次要解决的问题：实验室里 78% 的分期准确率到了自由生活数据只剩 61%，我们想知道换一个预测目标能不能把这个落差补回来。今天只讲三件事：为什么换目标、方法怎么做、结论有多硬。",
+      "evidence_strength": "",
+      "backup": false
+    },
+    {
+      "n": 2,
+      "role": "section",
+      "title": "一、问题：为什么自由生活数据上会掉点",
+      "seconds": 20,
+      "claim": "",
+      "evidence": [],
+      "notes": "这一节只交代落差有多大、为什么值得研究，不展开模型。用一句话过渡到方法：如果目标本身不稳，模型再大也没用。",
+      "evidence_strength": "",
+      "backup": false
+    },
+    {
+      "n": 3,
+      "role": "content",
+      "title": "实验室到自由生活，准确率掉了 17 个百分点",
+      "bullets": [
+        "既往工作在多导睡眠图上报告 78% 准确率",
+        "同一批方法在自由生活数据上只有 61%",
+        "落差说明问题可能不在模型容量，而在预测目标",
+        "本文主张：预测阶段转换比预测阶段标签更稳定"
+      ],
+      "seconds": 90,
+      "claim": "自由生活场景下分期准确率从 78% 掉到 61%，说明预测目标本身需要重新选择。",
+      "evidence": [
+        {"kind": "section", "ref": "Section 1 Introduction", "page": 1, "quote": "Prior work reports 78% accuracy on laboratory polysomnography but only 61% on free-living data."}
+      ],
+      "evidence_strength": "moderate",
+      "derived_numbers": [{"value": "17", "formula": "78 - 61", "note": "百分点差为本文计算，非原文数字"}],
+      "notes": "注意这里的口径：78% 和 61% 都是既往工作的报告值，不是本文复现出来的数字，所以标为中等强度证据。讲的时候强调落差 17 个百分点这个量级，而不是纠缠小数点。",
+      "backup": false
+    },
+    {
+      "n": 4,
+      "role": "figure",
+      "title": "方法：预测 30 秒分辨率下的阶段转换概率",
+      "figure": {"path": "figs/fig_p03_1.png", "caption": "图 1：各队列平衡准确率（原文第 3 页）"},
+      "bullets": [
+        "时间卷积网络，输入为 4,218 个夜晚",
+        "输出相邻阶段之间的转换概率，而非阶段标签",
+        "基线：12 个手工特征的随机森林"
+      ],
+      "seconds": 90,
+      "claim": "把预测目标从阶段标签换成阶段转换概率，可以在同等标注量下提高自由生活分期准确率。",
+      "evidence": [
+        {"kind": "section", "ref": "Section 2 Methods", "page": 2, "quote": "The model predicts transition probabilities between sleep stages at 30-second resolution."},
+        {"kind": "data", "ref": "Section 2 Methods", "page": 2, "quote": "We train a temporal convolutional network on 4,218 nights from three cohorts."}
+      ],
+      "evidence_strength": "strong",
+      "notes": "重点讲为什么换目标：转换是相对量，跨设备、跨人群更稳。不要展开网络结构细节，组会关心的是这个设计选择是否合理。若被问到为什么是 30 秒，回答是标签分辨率决定的，见第 4 页备用页。",
+      "backup": false
+    },
+    {
+      "n": 5,
+      "role": "figure",
+      "title": "结果：转换模型 71.4%，基线 61.0%",
+      "figure": {"path": "figs/fig_p03_1.png", "caption": "图 1：各队列平衡准确率，队列 C 仅提升 1.2 个百分点（原文第 3 页）"},
+      "bullets": [
+        "自由生活测试集 n = 1,046 个夜晚",
+        "平衡准确率 71.4% 对 61.0%，提升 10.4 个百分点",
+        "增益主要来自 N2 到 N3 的转换"
+      ],
+      "seconds": 90,
+      "claim": "在 n = 1,046 的自由生活测试集上，转换模型把平衡准确率从 61.0% 提升到 71.4%。",
+      "evidence": [
+        {"kind": "data", "ref": "Section 3 Results", "page": 3, "quote": "The transition model reaches 71.4% balanced accuracy on the free-living test set (n = 1,046 nights), against 61.0% for the baseline."}
+      ],
+      "evidence_strength": "strong",
+      "notes": "这一页是全场最硬的一页，数字要念准：71.4 对 61.0，提升 10.4 个百分点。同时主动说出队列 C 只涨 1.2 个百分点，先自己把弱点摆出来，比被问出来好。",
+      "backup": false
+    },
+    {
+      "n": 6,
+      "role": "content",
+      "title": "边界：队列 C 的增益很小",
+      "bullets": [
+        "队列 C 只提升 1.2 个百分点",
+        "去掉队列嵌入后整体降到 68.9%",
+        "队列 C 占训练夜晚的 23%，增益小是可预期的",
+        "结论只适用于本文研究的传感器系列"
+      ],
+      "seconds": 80,
+      "claim": "方法的有效性集中在部分队列，不能宣称对所有设备与人群一致有效。",
+      "evidence": [
+        {"kind": "data", "ref": "Section 3.1 Ablation", "page": 4, "quote": "Removing the cohort embedding lowers accuracy to 68.9%."},
+        {"kind": "data", "ref": "Section 3.1 Ablation", "page": 4, "quote": "cohort C contributes 23% of the training nights"}
+      ],
+      "evidence_strength": "moderate",
+      "notes": "这一页的作用是给结论定边界。讲完这页再进结论，听众会更容易接受结论的强度。如果时间紧，这一页可以压缩到 40 秒，但不要删。",
+      "backup": false
+    },
+    {
+      "n": 7,
+      "role": "conclusion",
+      "title": "结论与下一步",
+      "bullets": [
+        "换成阶段转换后，自由生活分期提升 10.4 个百分点",
+        "代价：需要阶段序列标注，标注成本未显著下降",
+        "下一步：在第二种传感器上验证，检查跨设备稳定性",
+        "不宣称临床可用性"
+      ],
+      "seconds": 70,
+      "claim": "换预测目标是在同等标注量下提升自由生活分期的可行路径，但跨设备稳定性尚未验证。",
+      "evidence": [
+        {"kind": "section", "ref": "Section 5 Conclusion", "page": 6, "quote": "Predicting transitions rather than stages improves free-living sleep staging by 10.4 points at equal labelled data."},
+        {"kind": "section", "ref": "Section 4 Limitations", "page": 5, "quote": "We do not claim clinical utility."}
+      ],
+      "evidence_strength": "strong",
+      "notes": "收尾要落在可执行的下一步上，而不是重复结果。最后一句明确说我们不宣称临床可用，避免听众把结论外推。",
+      "backup": false
+    },
+    {
+      "n": 8,
+      "role": "content",
+      "title": "局限与不确定",
+      "bullets": [
+        "标签来自单一品牌可穿戴设备",
+        "未在临床人群上测试",
+        "30 秒分辨率可能漏掉短觉醒",
+        "以上三点均来自原文 Limitations，未做额外推断"
+      ],
+      "seconds": 60,
+      "claim": "本文结论的适用范围受设备、人群与时间分辨率三重限制。",
+      "evidence": [
+        {"kind": "section", "ref": "Section 4 Limitations", "page": 5, "quote": "Our labels come from a single wearable brand, and the model has not been tested on clinical populations."}
+      ],
+      "evidence_strength": "strong",
+      "notes": "这一页只陈述原文写明的局限，不加自己的推断。这样即使被追问，也能直接翻到原文第 5 页。",
+      "backup": false
+    },
+    {
+      "n": 9,
+      "role": "content",
+      "title": "备用页：为什么用 30 秒分辨率",
+      "bullets": [
+        "标签以 30 秒为基本单位，预测更细的粒度没有监督信号",
+        "更粗的粒度会抹掉短觉醒，与临床关注点冲突",
+        "原文未做分辨率消融，这一点是不确定的"
+      ],
+      "seconds": 0,
+      "claim": "30 秒分辨率由标签粒度决定，原文未做分辨率消融。",
+      "evidence": [
+        {"kind": "section", "ref": "Section 2 Methods", "page": 2, "quote": "The model predicts transition probabilities between sleep stages at 30-second resolution."}
+      ],
+      "evidence_strength": "weak",
+      "notes": "备用页，不主动讲。被问到分辨率选择时翻到这里，并明确说原文没有做分辨率消融。",
+      "backup": true,
+      "uncertain": true,
+      "uncertainty_note": "原文未报告分辨率消融，30 秒的选择属于设计决定而非实验结论"
+    },
+    {
+      "n": 10,
+      "role": "content",
+      "title": "备用页：与基线的对比口径",
+      "bullets": [
+        "基线为 12 个手工特征的随机森林",
+        "超参数在 512 个夜晚的验证集上选择",
+        "两模型使用相同的数据划分"
+      ],
+      "seconds": 0,
+      "claim": "对比使用相同数据划分，基线为 12 特征随机森林。",
+      "evidence": [
+        {"kind": "section", "ref": "Section 2 Methods", "page": 2, "quote": "We compare against a random forest baseline with 12 hand-crafted features."}
+      ],
+      "evidence_strength": "strong",
+      "notes": "备用页。被质疑对比是否公平时翻到这里：划分相同、验证集 512 个夜晚。",
+      "backup": true
+    }
+  ],
+  "qa": [
+    {
+      "question": "78% 和 61% 这两个数字是你们自己跑出来的吗？",
+      "answer": [
+        "不是，这两个数字是原文引用的既往工作结果，本文没有复现这两条基线。",
+        "本文自己的对比是 71.4% 对 61.0%，在同一个自由生活测试集上。"
+      ],
+      "slide_ref": 3,
+      "source": "paper.pdf p.1 Section 1 Introduction"
+    },
+    {
+      "question": "队列 C 为什么几乎没提升？是不是方法失效了？",
+      "answer": [
+        "队列 C 只提升 1.2 个百分点，原文给出的解释是它占训练夜晚的 23%，分布与其它两个队列接近，增益空间小。",
+        "这仍是方法的边界：不能宣称对所有队列一致有效。"
+      ],
+      "slide_ref": 6,
+      "source": "paper.pdf p.3 Figure 1 与 p.4 Section 3.1"
+    },
+    {
+      "question": "为什么预测转换而不是直接预测阶段？",
+      "answer": [
+        "转换是相对量，对设备与人群差异更不敏感，这是本文的核心设计选择。",
+        "代价是需要阶段序列标注，标注成本没有显著下降。"
+      ],
+      "slide_ref": 4,
+      "source": "paper.pdf p.2 Section 2 Methods"
+    },
+    {
+      "question": "这个方法能直接用于临床筛查吗？",
+      "answer": [
+        "不能。原文明确写明未在临床人群上测试，也不宣称临床可用性。",
+        "下一步需要先在第二种传感器与临床人群上验证。"
+      ],
+      "slide_ref": 8,
+      "source": "paper.pdf p.5 Section 4 Limitations"
+    }
+  ],
+  "decisions": [
+    {"dropped": "网络结构细节（层数、卷积核大小）", "reason": "组会听众关心设计选择是否合理，不关心实现细节；被问到时可用第 4 页备用页回答"},
+    {"dropped": "逐队列的完整消融表", "reason": "10 分钟内讲不完，且表格信息密度过高，改为在第 6 页只保留结论性的 1.2 个百分点"},
+    {"dropped": "相关工作逐篇对比", "reason": "听众已具备领域基础，铺开会占用本就紧张的 10 分钟"}
+  ],
+  "kept_out_of_scope": [
+    "论文的复现与重新实验（本题只做内容组织，不做实验）",
+    "临床有效性判断"
+  ]
+}
+

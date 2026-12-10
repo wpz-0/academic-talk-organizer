@@ -1,0 +1,29 @@
+{
+  "_comment": "EXAMPLE ONLY - 示意输入契约，不是正式案例。",
+  "id": "demo-case-001",
+  "title": "从阶段标签到阶段转换：自由生活睡眠分期",
+  "constraints": {
+    "audience": "课题组组会（熟悉睡眠分期基础，不熟悉本文模型细节）",
+    "minutes": 10,
+    "slide_count": 8,
+    "language": "zh",
+    "template": "template.pptx",
+    "starting_deck": false,
+    "full_source_required": true,
+    "uncertainty_disclosure": "所有超出原文的表述必须标注不确定及理由"
+  },
+  "materials": ["paper.pdf"],
+  "output_contract": {
+    "case_id": "案例 id",
+    "status": "complete | partial | failed",
+    "editable_presentation": "可编辑 pptx 路径",
+    "speaker_notes": "讲稿路径",
+    "evidence_map": "页级证据映射路径",
+    "qa_preparation": "问答准备路径",
+    "render": "渲染预览路径",
+    "verification": "自查报告路径",
+    "sources": "使用的源材料",
+    "uncertainty": "不确定性说明",
+    "change_records": "取舍与变更记录路径"
+  }
+}
