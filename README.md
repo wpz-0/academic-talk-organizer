@@ -69,9 +69,6 @@ references/
   qa-playbook.md         问答预演方法
   template-rules.md       模板、占位符、字体与导出规范
   troubleshooting.md      异常与降级策略
-assets/
-  theme-minimal.xml       无 python-pptx 回退路径使用的最小主题
-  notesMaster-minimal.xml 同上，备注母版
 examples/
   deckplan.example.json   完整示意计划（不是正式案例答案）
   case.example.json      示意输入契约

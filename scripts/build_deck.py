@@ -402,18 +402,83 @@ def build_source_line(spec):
         if ref:
             bits.append(str(ref) + ((" p.%s" % page) if page else ""))
     claim_uncertain = spec.get("uncertain")
-    line = "来源: " + " · ".join(dict.fromkeys(b for b in bits if b)) if bits else ""
+    line = "来源： " + " · ".join(dict.fromkeys(b for b in bits if b)) if bits else ""
     if claim_uncertain and spec.get("uncertainty_note"):
-        line = (line + " · " if line else "") + "不确定: " + str(spec["uncertainty_note"])[:80]
+        line = (line + " · " if line else "") + "不确定： " + str(spec["uncertainty_note"])[:80]
     return line
 
 
 # ---------------------------------------------------------------- fallback writer
 
-def _asset(name):
-    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", name)
-    with open(here, encoding="utf-8") as fh:
-        return fh.read()
+# Minimal theme and notes master, inlined so the fallback writer needs no extra
+# resource files. Both are standard OOXML parts: theme1/theme2 and notesMaster1.
+THEME_MINIMAL = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Minimal Theme">
+  <a:themeElements>
+    <a:clrScheme name="Minimal">
+      <a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1>
+      <a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1>
+      <a:dk2><a:srgbClr val="44546A"/></a:dk2>
+      <a:lt2><a:srgbClr val="E7E6E6"/></a:lt2>
+      <a:accent1><a:srgbClr val="4472C4"/></a:accent1>
+      <a:accent2><a:srgbClr val="ED7D31"/></a:accent2>
+      <a:accent3><a:srgbClr val="A5A5A5"/></a:accent3>
+      <a:accent4><a:srgbClr val="FFC000"/></a:accent4>
+      <a:accent5><a:srgbClr val="5B9BD5"/></a:accent5>
+      <a:accent6><a:srgbClr val="70AD47"/></a:accent6>
+      <a:hlink><a:srgbClr val="0563C1"/></a:hlink>
+      <a:folHlink><a:srgbClr val="954F72"/></a:folHlink>
+    </a:clrScheme>
+    <a:fontScheme name="Minimal">
+      <a:majorFont><a:latin typeface="Calibri Light"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont>
+      <a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont>
+    </a:fontScheme>
+    <a:fmtScheme name="Minimal">
+      <a:fillStyleLst>
+        <a:solidFill><a:schemeClr val="phClr"/></a:solidFill>
+        <a:solidFill><a:schemeClr val="phClr"/></a:solidFill>
+        <a:solidFill><a:schemeClr val="phClr"/></a:solidFill>
+      </a:fillStyleLst>
+      <a:lnStyleLst>
+        <a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln>
+        <a:ln w="25400"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln>
+        <a:ln w="38100"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln>
+      </a:lnStyleLst>
+      <a:effectStyleLst>
+        <a:effectStyle><a:effectLst/></a:effectStyle>
+        <a:effectStyle><a:effectLst/></a:effectStyle>
+        <a:effectStyle><a:effectLst/></a:effectStyle>
+      </a:effectStyleLst>
+      <a:bgFillStyleLst>
+        <a:solidFill><a:schemeClr val="phClr"/></a:solidFill>
+        <a:solidFill><a:schemeClr val="phClr"/></a:solidFill>
+        <a:solidFill><a:schemeClr val="phClr"/></a:solidFill>
+      </a:bgFillStyleLst>
+    </a:fmtScheme>
+  </a:themeElements>
+</a:theme>"""
+
+NOTES_MASTER_MINIMAL = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:notesMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr/>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Slide Image Placeholder 1"/><p:cNvSpPr><a:spLocks noGrp="1" noRot="1" noChangeAspect="1"/></p:cNvSpPr><p:nvPr><p:ph type="sldImg"/></p:nvPr></p:nvSpPr>
+        <p:spPr/>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Body Placeholder 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr>
+        <p:spPr/>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>
+  <p:notesStyle>
+    <a:lvl1pPr><a:defRPr sz="1200"/></a:lvl1pPr>
+  </p:notesStyle>
+</p:notesMaster>"""
 
 
 def minimal_pptx(plan, out_path, report):
@@ -468,8 +533,8 @@ def minimal_pptx(plan, out_path, report):
     sst = "".join('<p:sldId id="%d" r:id="rId%d"/>' % (255 + i, i)
                   for i in range(1, len(slides) + 1))
     nsdecl = ns
-    theme = _asset("theme-minimal.xml")
-    notes_master = _asset("notesMaster-minimal.xml")
+    theme = THEME_MINIMAL
+    notes_master = NOTES_MASTER_MINIMAL
     ct = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
           '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
           '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
@@ -543,8 +608,8 @@ def minimal_pptx(plan, out_path, report):
             z.writestr("ppt/slides/_rels/slide%d.xml.rels" % i,
                        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
                        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-                       '<Relationship Id="rIdLayout" Type="http://schemas.openxmlformats.org/officeDocument/'
-                       '2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>'
+                       '<Relationship Id="rIdLayout" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+                       'relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>'
                        '<Relationship Id="rIdNotes" Type="http://schemas.openxmlformats.org/officeDocument/'
                        '2006/relationships/notesSlide" Target="../notesSlides/notesSlide%d.xml"/></Relationships>' % i)
             z.writestr("ppt/notesSlides/notesSlide%d.xml" % i, notes[i - 1])
